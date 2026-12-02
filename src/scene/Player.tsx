@@ -21,13 +21,7 @@ const keys = new Set<string>()
 const nearestFlat = (x: number, z: number) =>
   UNITS.reduce((a, b) => (Math.hypot(b.center.x - x, b.center.z - z) < Math.hypot(a.center.x - x, a.center.z - z) ? b : a)).id
 
-export interface Spawn {
-  x: number
-  z: number
-  yaw: number
-}
-
-export function Player({ spawn: fixed }: { spawn?: Spawn }) {
+export function Player() {
   const body = useRef<RapierRigidBody>(null)
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
@@ -37,10 +31,10 @@ export function Player({ spawn: fixed }: { spawn?: Spawn }) {
   const ray = useMemo(() => new Raycaster(undefined, undefined, 0, REACH), [])
   const bob = useRef(0)
   const lastProbe = useRef(0)
-  const start = useMemo(() => fixed ?? unitById(ui.get().flat).spawn, [fixed])
+  const start = useMemo(() => unitById(ui.get().flat).spawn, [])
 
   useEffect(() => {
-    const { spawn } = fixed ? { spawn: fixed } : unitById(ui.get().flat)
+    const { spawn } = unitById(ui.get().flat)
     camera.rotation.set(0, spawn.yaw, 0, 'YXZ')
     player.teleport = (id) => {
       const { spawn } = unitById(id)
@@ -82,7 +76,7 @@ export function Player({ spawn: fixed }: { spawn?: Spawn }) {
       window.removeEventListener('blur', blur)
       gl.domElement.removeEventListener('mousedown', click)
     }
-  }, [camera, gl, scene, vel, fixed])
+  }, [camera, gl, scene, vel])
 
   const probe = () => {
     ray.setFromCamera(new Vector2(0, 0), camera)
